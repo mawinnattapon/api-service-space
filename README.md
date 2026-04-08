@@ -1,98 +1,382 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+﻿# NestJS API Starter Kit
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Production-ready RESTful API starter built with **NestJS 11**, **TypeORM 0.3**, **PostgreSQL 17**, **JWT Authentication**, **Winston Logging (ECS)**, and **Swagger**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tech Stack
 
-## Description
+| Category | Technology |
+|---|---|
+| Framework | NestJS 11 (Express) |
+| Language | TypeScript (ES2023, CommonJS) |
+| Database | PostgreSQL 17 + TypeORM 0.3 |
+| Auth | JWT + Passport (access + refresh token rotation) |
+| Validation | class-validator + class-transformer |
+| Logging | Winston + ECS format (Elasticsearch-ready) |
+| Docs | Swagger / OpenAPI at `/api/v1/docs` |
+| Storage | Pluggable — Local disk / MinIO (S3-compatible) |
+| Security | Helmet, CORS, Rate Limiting, bcrypt |
+| Container | Docker multi-stage build + docker-compose |
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Project Structure
 
-```bash
-$ npm install
+```
+src/
+├── main.ts                          # Bootstrap, Swagger, static files
+├── app.module.ts                    # Root module wiring
+│
+├── common/                          # Shared across all modules
+│   ├── constants/                   # App-wide constants
+│   ├── decorators/                  # @Public, @Roles, @CurrentUser, @WithAudit, @SkipTransform
+│   ├── dto/                         # PaginationQueryDto, PaginationMeta
+│   ├── entities/                    # AuditEntity (abstract)
+│   ├── enums/                       # UserRole
+│   ├── interfaces/                  # BaseResponse
+│   └── utils/                       # maskSensitiveFields
+│
+├── core/                            # Infrastructure concerns
+│   ├── config/                      # Joi env validation
+│   ├── context/                     # AsyncLocalStorage (RequestContext)
+│   ├── database/                    # TypeORM module, data-source, seed, subscribers
+│   ├── filters/                     # GlobalExceptionFilter
+│   ├── guards/                      # JwtAuthGuard, RolesGuard
+│   ├── interceptors/                # TransformInterceptor
+│   └── middleware/                   # CorrelationIdMiddleware
+│
+├── logging/                         # Winston config, LoggingInterceptor, LoggingModule
+│
+├── modules/                         # Business features
+│   ├── features.module.ts           # Barrel — aggregates all feature modules
+│   ├── auth/                        # Login, Register, Refresh, Logout, Sessions
+│   ├── users/                       # User CRUD (Admin)
+│   └── products/                    # Product CRUD (example with file upload)
+│
+└── providers/                       # Third-party integrations
+    ├── providers.module.ts          # Barrel — aggregates all provider modules
+    ├── mail/                        # Mail service (placeholder)
+    └── storage/                     # Pluggable file storage (Local / MinIO)
 ```
 
-## Compile and run the project
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js 22+
+- PostgreSQL 17 (or use Docker)
+- npm 10+
+
+### 1. Clone & Install
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone <repo-url>
+cd nestjs-api-starterkit
+npm install
 ```
 
-## Run tests
+### 2. Environment
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
+# Edit .env with your database credentials and JWT secrets
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 3. Run with Docker (recommended)
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Development (PostgreSQL + pgAdmin)
+docker-compose -f docker-compose.dev.yml up -d
+
+# Production
+docker-compose up -d
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 4. Run Locally
 
-## Resources
+```bash
+# Development (watch mode)
+npm run start:dev
 
-Check out a few resources that may come in handy when working with NestJS:
+# Production
+npm run build
+npm run start:prod
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### 5. Seed Database
 
-## Support
+```bash
+npm run seed
+# Creates admin user: admin@example.com / Admin@1234
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### 6. Open API Docs
 
-## Stay in touch
+```
+http://localhost:3000/api/v1/docs
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+---
+
+## Environment Variables
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `NODE_ENV` | No | `development` | `development` / `staging` / `production` |
+| `PORT` | No | `3000` | Server port |
+| `APP_NAME` | No | `nestjs-api-starterkit` | Service name in logs |
+| **Database** | | | |
+| `DB_HOST` | Yes | — | PostgreSQL host |
+| `DB_PORT` | No | `5432` | PostgreSQL port |
+| `DB_USER` | Yes | — | Database user |
+| `DB_PASS` | Yes | — | Database password |
+| `DB_NAME` | Yes | — | Database name |
+| **JWT** | | | |
+| `JWT_SECRET` | Yes | — | Access token secret (min 32 chars) |
+| `JWT_EXPIRES_IN` | No | `15m` | Access token TTL |
+| `JWT_REFRESH_SECRET` | Yes | — | Refresh token secret (min 32 chars) |
+| `JWT_REFRESH_EXPIRES_IN` | No | `7d` | Refresh token TTL |
+| **Rate Limiting** | | | |
+| `THROTTLE_TTL` | No | `60000` | Window in ms |
+| `THROTTLE_LIMIT` | No | `10` | Max requests per window |
+| **Storage** | | | |
+| `STORAGE_TYPE` | No | `local` | `local` or `minio` |
+| `STORAGE_LOCAL_PATH` | No | `uploads` | Local disk path |
+| `STORAGE_PUBLIC_URL` | No | `/uploads` | Public URL prefix |
+| `MINIO_ENDPOINT` | When minio | — | MinIO server host |
+| `MINIO_PORT` | No | `9000` | MinIO port |
+| `MINIO_USE_SSL` | No | `false` | Enable SSL |
+| `MINIO_ACCESS_KEY` | When minio | — | Access key |
+| `MINIO_SECRET_KEY` | When minio | — | Secret key |
+| `MINIO_BUCKET` | When minio | — | Bucket name |
+| `MINIO_PUBLIC_URL` | No | — | Public URL for downloads |
+| **Mail** | | | |
+| `MAIL_HOST` | No | — | SMTP host |
+| `MAIL_PORT` | No | `587` | SMTP port |
+| `MAIL_USER` | No | — | SMTP user |
+| `MAIL_PASS` | No | — | SMTP password |
+| `MAIL_FROM` | No | — | From address |
+
+---
+
+## API Endpoints
+
+### Auth (`/api/v1/auth`)
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/register` | Public | Register new account |
+| POST | `/login` | Public | Login (returns token pair) |
+| POST | `/refresh` | Public | Refresh token (rotation) |
+| POST | `/logout` | Bearer | Revoke single session |
+| POST | `/logout-all` | Bearer | Revoke all sessions |
+| GET | `/sessions` | Bearer | List active sessions |
+
+### Users (`/api/users`)
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/` | Admin | Create user |
+| GET | `/` | Admin | List users (paginated, searchable, sortable) |
+| GET | `/:id` | Bearer | Get user by ID |
+| PATCH | `/:id` | Bearer | Update user |
+| DELETE | `/:id` | Admin | Soft-delete user |
+
+### Products (`/api/products`)
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/` | Bearer | Create product (multipart/form-data with images) |
+| GET | `/` | Bearer | List products (paginated, searchable, sortable) |
+| GET | `/:id` | Bearer | Get product by ID |
+| PATCH | `/:id` | Owner/Admin | Update product (replaces images if provided) |
+| POST | `/:id/images` | Owner/Admin | Append images to product |
+| DELETE | `/:id/images/:path` | Owner/Admin | Remove single image |
+| DELETE | `/:id` | Owner/Admin | Soft-delete product |
+
+### Pagination & Filtering
+
+All list endpoints support:
+
+```
+GET /api/products?page=1&limit=10&sort=price&order=ASC&search=mouse
+```
+
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `page` | number | `1` | Page number |
+| `limit` | number | `20` | Items per page (max 100) |
+| `sort` | string | `createdAt` | Sort field |
+| `order` | `ASC` / `DESC` | `DESC` | Sort direction |
+| `search` | string | — | Search term (auto trimmed & lowercased) |
+
+---
+
+## Response Format
+
+### Success
+
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": { },
+  "correlationId": "uuid"
+}
+```
+
+### Paginated
+
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "data": [],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "totalItems": 100,
+    "totalPages": 5
+  },
+  "correlationId": "uuid"
+}
+```
+
+### Error
+
+```json
+{
+  "success": false,
+  "statusCode": 400,
+  "message": "Validation failed",
+  "error": "Bad Request",
+  "details": ["email must be an email"],
+  "path": "/api/users",
+  "timestamp": "2026-04-08T10:00:00.000Z",
+  "correlationId": "uuid"
+}
+```
+
+---
+
+## Architecture Highlights
+
+### Request Lifecycle
+
+```
+Request
+  → CorrelationIdMiddleware (generate/pass x-correlation-id)
+  → RequestContextMiddleware (store in AsyncLocalStorage)
+  → ThrottlerGuard (rate limit)
+  → JwtAuthGuard (authenticate — skip if @Public)
+  → RolesGuard (authorize — skip if no @Roles)
+  → RequestContextInterceptor (attach userId to context)
+  → LoggingInterceptor (log request — ECS format)
+  → Controller → Service → Repository
+  → TransformInterceptor (wrap in success envelope)
+  → LoggingInterceptor (log response)
+  → Response
+```
+
+### Audit Trail
+
+Entities extending `AuditEntity` with `@WithAudit()` decorator automatically get:
+- `createdAt`, `updatedAt`, `deletedAt` (managed by TypeORM)
+- `createdBy`, `updatedBy` (auto-populated by `AuditSubscriber` from `RequestContext`)
+
+### Token Rotation
+
+```
+Login → accessToken (JWT, 15m) + refreshToken (random hex, 7d)
+          ↓
+Refresh → revoke old session → issue new token pair
+          ↓
+Logout → revoke session / Logout-all → revoke all sessions
+```
+
+Refresh tokens are **not JWTs** — they are `crypto.randomBytes(64).toString('hex')`, hashed with bcrypt before storage.
+
+### Storage Provider Pattern
+
+```
+STORAGE_TYPE=local → LocalStorageProvider (disk)
+STORAGE_TYPE=minio → MinioStorageProvider (S3-compatible)
+```
+
+To add a new provider (e.g. AWS S3):
+1. Create `src/providers/storage/providers/s3.storage-provider.ts` implementing `IStorageProvider`
+2. Add a case in `StorageModule` factory
+3. Set `STORAGE_TYPE=s3`
+
+ProductsService and other consumers call `StorageService` — no code changes needed when switching providers.
+
+---
+
+## Logging (Elasticsearch-ready)
+
+- **Development**: Pretty-print console (NestJS colors)
+- **Staging/Production**: ECS JSON format (console + file)
+
+File transports:
+- `logs/app.log` — all levels (10 MB rotation, 5 files)
+- `logs/error.log` — errors only (10 MB rotation, 5 files)
+
+ECS fields emitted: `trace.id`, `http.request.*`, `http.response.*`, `url.*`, `user.id`, `event.duration`, `error.*`
+
+Logs are directly ingestible by **Filebeat → Elasticsearch → Kibana**.
+
+---
+
+## Docker
+
+### Development
+
+```bash
+docker-compose -f docker-compose.dev.yml up -d
+```
+
+Services:
+- **PostgreSQL 16** — `localhost:5432`
+- **pgAdmin 4** — `localhost:5050` (admin@admin.com / admin)
+
+### Production
+
+```bash
+docker-compose up -d
+```
+
+Multi-stage Dockerfile:
+1. **Builder** — Node 22 Alpine, install deps, compile TypeScript
+2. **Production** — Node 22 Alpine, production deps only, copy dist
+
+---
+
+## Scripts
+
+```bash
+npm run start:dev      # Development with watch mode
+npm run start:prod     # Production (from dist/)
+npm run build          # Compile TypeScript
+npm run seed           # Seed admin user
+npm run lint           # ESLint
+npm run test           # Unit tests
+npm run test:e2e       # End-to-end tests
+npm run test:cov       # Test coverage
+```
+
+---
+
+## Adding a New Module
+
+1. Create `src/modules/your-module/` with entity, DTOs, service, controller, module
+2. Use `@WithAudit()` + `extends AuditEntity` on entities for audit trail
+3. Import your module in `src/modules/features.module.ts`
+4. That's it — barrel module pattern handles the rest
+
+---
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+MIT
