@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { Product } from './entities/product.entity';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -58,12 +58,21 @@ export class ProductsService {
   async findAll(
     query: PaginationQueryDto,
   ): Promise<{ data: Product[]; meta: PaginationMeta }> {
-    const { page = 1, limit = 20 } = query;
+    const { page = 1, limit = 20, sort = 'createdAt', order = 'DESC', search } = query;
+
+    const where = search
+      ? [
+          { name: ILike(`%${search}%`) },
+          { description: ILike(`%${search}%`) },
+        ]
+      : undefined;
+
     const [data, totalItems] = await this.productRepo.findAndCount({
+      where,
       relations: { owner: true },
       skip: (page - 1) * limit,
       take: limit,
-      order: { createdAt: 'DESC' },
+      order: { [sort]: order },
     });
     return {
       data,

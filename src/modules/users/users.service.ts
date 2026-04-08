@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -38,11 +38,20 @@ export class UsersService {
   async findAll(
     query: PaginationQueryDto,
   ): Promise<{ data: User[]; meta: PaginationMeta }> {
-    const { page = 1, limit = 20 } = query;
+    const { page = 1, limit = 20, sort = 'createdAt', order = 'DESC', search } = query;
+
+    const where = search
+      ? [
+          { email: ILike(`%${search}%`) },
+          { fullName: ILike(`%${search}%`) },
+        ]
+      : undefined;
+
     const [data, totalItems] = await this.userRepo.findAndCount({
+      where,
       skip: (page - 1) * limit,
       take: limit,
-      order: { createdAt: 'DESC' },
+      order: { [sort]: order },
     });
     return {
       data,
