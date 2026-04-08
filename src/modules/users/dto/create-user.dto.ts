@@ -10,10 +10,10 @@ import {
 import { UserRole } from '../../../common/enums/user-role.enum';
 
 export class CreateUserDto {
-  @ApiProperty({ example: 'John Doe' })
-  @IsNotEmpty()
+  @ApiPropertyOptional({ example: 'John Doe' })
+  @IsOptional()
   @IsString()
-  name: string;
+  fullName?: string;
 
   @ApiProperty({ example: 'john@example.com' })
   @IsEmail()

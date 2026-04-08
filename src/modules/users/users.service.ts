@@ -26,7 +26,12 @@ export class UsersService {
     if (existing) throw new ConflictException('Email already registered');
 
     const hashed = await bcrypt.hash(dto.password, 10);
-    const user = this.userRepo.create({ ...dto, password: hashed });
+    const user = this.userRepo.create({
+      fullName: dto.fullName ?? null,
+      email: dto.email,
+      password: hashed,
+      role: dto.role,
+    });
     return this.userRepo.save(user);
   }
 
@@ -60,6 +65,18 @@ export class UsersService {
     return this.userRepo.findOneBy({ email });
   }
 
+  /**
+   * Find by email including the password field (select: false by default).
+   * Used only by AuthService for credential validation.
+   */
+  async findByEmailWithPassword(email: string): Promise<User | null> {
+    return this.userRepo
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.email = :email', { email })
+      .getOne();
+  }
+
   async update(id: string, dto: UpdateUserDto): Promise<User> {
     const user = await this.findOne(id);
     if (dto.password) {
@@ -72,16 +89,5 @@ export class UsersService {
   async remove(id: string): Promise<void> {
     await this.findOne(id);
     await this.userRepo.softDelete(id);
-  }
-
-  async saveRefreshToken(id: string, token: string | null): Promise<void> {
-    const hashed = token ? await bcrypt.hash(token, 10) : null;
-    await this.userRepo.update(id, { refreshToken: hashed });
-  }
-
-  async validateRefreshToken(id: string, token: string): Promise<boolean> {
-    const user = await this.findOne(id);
-    if (!user.refreshToken) return false;
-    return bcrypt.compare(token, user.refreshToken);
   }
 }

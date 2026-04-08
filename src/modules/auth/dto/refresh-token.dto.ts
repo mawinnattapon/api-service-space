@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
 
 export class RefreshTokenDto {
-  @ApiProperty({ example: 'uuid-v4 of the user' })
+  @ApiProperty({ description: 'User ID that owns the refresh token' })
   @IsUUID()
   @IsNotEmpty()
   userId: string;

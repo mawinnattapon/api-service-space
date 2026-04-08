@@ -13,10 +13,11 @@ async function seed(): Promise<void> {
     console.log('Seed: Admin user already exists, skipping.');
   } else {
     const admin = userRepo.create({
-      name: 'Admin User',
+      fullName: 'Admin User',
       email: 'admin@example.com',
       password: await bcrypt.hash('Admin@1234', 10),
       role: UserRole.ADMIN,
+      isVerified: true,
     });
     await userRepo.save(admin);
     console.log('Seed: Admin user created → admin@example.com / Admin@1234');
