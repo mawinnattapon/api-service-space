@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { ProductsModule } from './products/products.module';
 
 /**
  * FeaturesModule — barrel module สำหรับรวม business feature modules ทั้งหมด
@@ -11,13 +12,14 @@ import { UsersModule } from './users/users.module';
   imports: [
     AuthModule,
     UsersModule,
+    ProductsModule,
     // เพิ่ม module ใหม่ที่นี่ เช่น:
-    // ProductsModule,
     // OrdersModule,
   ],
   exports: [
     AuthModule,
     UsersModule,
+    ProductsModule,
   ],
 })
 export class FeaturesModule {}

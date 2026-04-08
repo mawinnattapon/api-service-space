@@ -2,14 +2,21 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import * as path from 'path';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
 
   // ── Winston as the application-wide logger ────────────────────────────────
   app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
+
+  // ── Static files: serve the uploads directory ─────────────────────────────
+  const uploadsRoot = path.resolve(process.env.STORAGE_LOCAL_PATH ?? 'uploads');
+  const uploadsUrl = process.env.STORAGE_PUBLIC_URL ?? '/uploads';
+  app.useStaticAssets(uploadsRoot, { prefix: uploadsUrl });
 
   // ── Security ──────────────────────────────────────────────────────────────
   app.use(helmet());

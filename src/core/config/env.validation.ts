@@ -26,4 +26,17 @@ export const envValidationSchema = Joi.object({
   MAIL_USER: Joi.string().optional(),
   MAIL_PASS: Joi.string().optional(),
   MAIL_FROM: Joi.string().optional(),
+
+  STORAGE_TYPE: Joi.string().valid('local', 'minio').default('local'),
+  STORAGE_LOCAL_PATH: Joi.string().default('uploads'),
+  STORAGE_PUBLIC_URL: Joi.string().default('/uploads'),
+
+  // MinIO (required only when STORAGE_TYPE=minio)
+  MINIO_ENDPOINT: Joi.string().optional(),
+  MINIO_PORT: Joi.number().default(9000),
+  MINIO_USE_SSL: Joi.boolean().default(false),
+  MINIO_ACCESS_KEY: Joi.string().optional(),
+  MINIO_SECRET_KEY: Joi.string().optional(),
+  MINIO_BUCKET: Joi.string().optional(),
+  MINIO_PUBLIC_URL: Joi.string().optional(),
 });
