@@ -1,0 +1,29 @@
+# Docker
+.dockerignore
+docker-compose*.yml
+Dockerfile*
+
+# Node
+node_modules
+npm-debug.log*
+
+# Build output
+dist
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode
+.idea
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test
+coverage
