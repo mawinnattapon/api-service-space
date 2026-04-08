@@ -4,7 +4,6 @@ import {
   ExecutionContext,
   CallHandler,
   Inject,
-  Logger,
 } from '@nestjs/common';
 import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
 import { Logger as WinstonLogger } from 'winston';
@@ -33,8 +32,6 @@ import { RequestContext } from '../core/context/request-context';
  */
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
-  private readonly logger = new Logger(LoggingInterceptor.name);
-
   constructor(
     @Inject(WINSTON_MODULE_PROVIDER)
     private readonly winston: WinstonLogger,
@@ -104,11 +101,6 @@ export class LoggingInterceptor implements NestInterceptor {
             // Custom fields for quick dashboard queries
             duration_ms: durationMs,
           });
-
-          // Dev-friendly console log (also written to Winston for pretty print)
-          this.logger.log(
-            `[${correlationId}] ${method} ${originalUrl} → ${res.statusCode} (${durationMs}ms)`,
-          );
         },
         error: (err: Error) => {
           const durationNs = Number(process.hrtime.bigint() - start);
