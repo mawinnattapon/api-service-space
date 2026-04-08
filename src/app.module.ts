@@ -13,18 +13,16 @@ import { JwtAuthGuard } from './core/guards/jwt-auth.guard';
 import { RolesGuard } from './core/guards/roles.guard';
 import { TransformInterceptor } from './core/interceptors/transform.interceptor';
 import { CorrelationIdMiddleware } from './core/middleware/correlation-id.middleware';
+import { RequestContextMiddleware } from './core/context/request-context.middleware';
+import { RequestContextInterceptor } from './core/context/request-context.interceptor';
 
 // Logging (global)
 import { LoggingModule } from './logging/logging.module';
 import { LoggingInterceptor } from './logging/logging.interceptor';
 
-// Feature modules
-import { AuthModule } from './modules/auth/auth.module';
-import { UsersModule } from './modules/users/users.module';
-
-// Providers
-import { MailModule } from './providers/mail/mail.module';
-import { StorageModule } from './providers/storage/storage.module';
+// Feature & provider barrels
+import { FeaturesModule } from './modules/features.module';
+import { ProvidersModule } from './providers/providers.module';
 
 @Module({
   imports: [
@@ -32,7 +30,7 @@ import { StorageModule } from './providers/storage/storage.module';
     ConfigModule.forRoot({
       isGlobal: true,
       validationSchema: envValidationSchema,
-      validationOptions: { allowUnknown: false, abortEarly: false },
+      validationOptions: { allowUnknown: true, abortEarly: false },
     }),
 
     // ── Rate Limiting ────────────────────────────────────────────────────────
@@ -47,35 +45,33 @@ import { StorageModule } from './providers/storage/storage.module';
     LoggingModule,
     DatabaseModule,
 
-    // ── Features ─────────────────────────────────────────────────────────────
-    AuthModule,
-    UsersModule,
+    // ── Business features ────────────────────────────────────────────────────
+    FeaturesModule,
 
     // ── Third-party providers ─────────────────────────────────────────────────
-    MailModule,
-    StorageModule,
+    ProvidersModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
 
-    // Global exception filter (runs before interceptors on errors)
+    // Global exception filter
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },
 
-    // Global guards – order matters: throttle → auth → roles
+    // Global guards – order: throttle → auth → roles
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
 
-    // Global interceptors – order matters: logging → transform
+    // Global interceptors – order: context → logging → transform
+    { provide: APP_INTERCEPTOR, useClass: RequestContextInterceptor },
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
   ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    // Attach / forward x-correlation-id on every request
-    consumer.apply(CorrelationIdMiddleware).forRoutes('*');
+    // CorrelationId ก่อน → RequestContext ทีหลัง (ต้องมี correlationId ก่อน)
+    consumer.apply(CorrelationIdMiddleware, RequestContextMiddleware).forRoutes('*');
   }
 }
-

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+import { AuditSubscriber } from './subscribers/audit.subscriber';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
         synchronize: config.get<string>('NODE_ENV') !== 'production',
         namingStrategy: new SnakeNamingStrategy(),
         logging: config.get<string>('NODE_ENV') === 'development',
+        subscribers: [AuditSubscriber],
       }),
     }),
   ],

@@ -1,26 +1,19 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-} from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 import { Exclude } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
 import { UserRole } from '../../../common/enums/user-role.enum';
+import { AuditEntity } from '../../../common/entities/audit.entity';
+import { WithAudit } from '../../../common/decorators/with-audit.decorator';
 
+@WithAudit()
 @Entity('users')
-export class User {
-  @ApiProperty({ example: 'uuid-v4' })
+export class User extends AuditEntity {
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ApiProperty({ example: 'John Doe' })
   @Column({ length: 100 })
   name: string;
 
-  @ApiProperty({ example: 'john@example.com' })
   @Column({ unique: true, length: 255 })
   email: string;
 
@@ -28,27 +21,13 @@ export class User {
   @Column({ length: 255 })
   password: string;
 
-  @ApiProperty({ enum: UserRole })
   @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
   role: UserRole;
 
-  @ApiProperty()
   @Column({ default: true })
   isActive: boolean;
 
   @Exclude()
   @Column({ type: 'text', nullable: true })
   refreshToken: string | null;
-
-  @ApiProperty()
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @ApiProperty()
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @Exclude()
-  @DeleteDateColumn()
-  deletedAt: Date | null;
 }
