@@ -1,13 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class RegisterDto {
   @ApiPropertyOptional({ example: 'John Doe' })
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsOptional()
   @IsString()
   fullName?: string;
 
   @ApiProperty({ example: 'john@example.com' })
+  @Transform(({ value }) => typeof value === 'string' ? value.trim().toLowerCase() : value)
   @IsEmail()
   @IsNotEmpty()
   email: string;

@@ -7,15 +7,18 @@ import {
   IsString,
   MinLength,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { UserRole } from '../../../common/enums/user-role.enum';
 
 export class CreateUserDto {
   @ApiPropertyOptional({ example: 'John Doe' })
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsOptional()
   @IsString()
   fullName?: string;
 
   @ApiProperty({ example: 'john@example.com' })
+  @Transform(({ value }) => typeof value === 'string' ? value.trim().toLowerCase() : value)
   @IsEmail()
   @IsNotEmpty()
   email: string;

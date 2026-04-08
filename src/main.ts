@@ -20,7 +20,16 @@ async function bootstrap(): Promise<void> {
 
   // ── Security ──────────────────────────────────────────────────────────────
   app.use(helmet());
-  app.enableCors(); // scope this to your actual origins in production
+
+  const isProd = ['production', 'staging'].includes(process.env.NODE_ENV ?? '');
+  app.enableCors({
+    origin: isProd
+      ? (process.env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)
+      : '*',
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-correlation-id'],
+  });
 
   // ── Routing ───────────────────────────────────────────────────────────────
   app.setGlobalPrefix('api');
