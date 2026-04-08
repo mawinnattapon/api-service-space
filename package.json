@@ -25,6 +25,7 @@
     "migration:revert": "npm run typeorm -- migration:revert -d src/core/database/data-source.ts"
   },
   "dependencies": {
+    "@elastic/ecs-winston-format": "^1.5.3",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.3",
     "@nestjs/core": "^11.0.1",

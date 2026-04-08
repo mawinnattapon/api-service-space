@@ -5,6 +5,7 @@ export const envValidationSchema = Joi.object({
     .valid('development', 'staging', 'production')
     .default('development'),
   PORT: Joi.number().default(3000),
+  APP_NAME: Joi.string().default('nestjs-api-starterkit'),
 
   DB_HOST: Joi.string().required(),
   DB_PORT: Joi.number().default(5432),
