@@ -21,6 +21,9 @@ import { AuditSubscriber } from './subscribers/audit.subscriber';
         namingStrategy: new SnakeNamingStrategy(),
         logging: config.get<string>('NODE_ENV') === 'development',
         subscribers: [AuditSubscriber],
+        ssl: config.get<string>('DB_SSL') === 'true'
+          ? { rejectUnauthorized: false }
+          : false,
       }),
     }),
   ],

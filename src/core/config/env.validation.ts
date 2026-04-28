@@ -13,6 +13,7 @@ export const envValidationSchema = Joi.object({
   DB_USER: Joi.string().required(),
   DB_PASS: Joi.string().required(),
   DB_NAME: Joi.string().required(),
+  DB_SSL: Joi.string().valid('true', 'false').default('false'),
 
   JWT_SECRET: Joi.string().min(32).required(),
   JWT_EXPIRES_IN: Joi.string().default('15m'),
@@ -28,7 +29,7 @@ export const envValidationSchema = Joi.object({
   MAIL_PASS: Joi.string().optional(),
   MAIL_FROM: Joi.string().optional(),
 
-  STORAGE_TYPE: Joi.string().valid('local', 'minio').default('local'),
+  STORAGE_TYPE: Joi.string().valid('local', 'minio', 's3').default('local'),
   STORAGE_LOCAL_PATH: Joi.string().default('uploads'),
   STORAGE_PUBLIC_URL: Joi.string().default('/uploads'),
 
@@ -40,4 +41,11 @@ export const envValidationSchema = Joi.object({
   MINIO_SECRET_KEY: Joi.string().optional(),
   MINIO_BUCKET: Joi.string().optional(),
   MINIO_PUBLIC_URL: Joi.string().optional(),
+
+  // AWS S3 (required only when STORAGE_TYPE=s3)
+  AWS_ACCESS_KEY_ID: Joi.string().optional(),
+  AWS_SECRET_ACCESS_KEY: Joi.string().optional(),
+  AWS_REGION: Joi.string().optional(),
+  AWS_S3_BUCKET: Joi.string().optional(),
+  AWS_S3_PUBLIC_URL: Joi.string().optional(),
 });

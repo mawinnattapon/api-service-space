@@ -25,6 +25,8 @@
     "migration:revert": "npm run typeorm -- migration:revert -d src/core/database/data-source.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1038.0",
+    "@aws-sdk/lib-storage": "^3.1038.0",
     "@elastic/ecs-winston-format": "^1.5.3",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.3",
